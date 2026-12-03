@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Animal - Resgate Pet</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 40px 20px; display: flex; justify-content: center; }
+        .card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); width: 100%; max-width: 550px; }
+        h2 { margin-top: 0; color: #333; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #555; }
+        input[type="text"], textarea, select, input[type="file"] { width: 100%; padding: 10px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        textarea { resize: vertical; height: 80px; }
+        
+        /* Estilo dos quadrados clicáveis (Grid de Opções) */
+        .options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .options-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .radio-card { border: 1px solid #ccc; border-radius: 6px; padding: 10px; text-align: center; cursor: pointer; background: #fafafa; font-size: 14px; font-weight: bold; color: #444; transition: 0.2s; }
+        .radio-card input { display: none; }
+        .radio-card:hover { background: #f0f0f0; border-color: #999; }
+        /* Quando selecionado */
+        .radio-card input:checked + span { color: #007bff; }
+        .radio-card.selected { border-color: #007bff; background: #e7f1ff; color: #007bff; }
+
+        button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px; }
+        button:hover { background-color: #218838; }
+        .back-link { display: block; text-align: center; margin-top: 15px; color: #007bff; text-decoration: none; font-weight: bold; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>🐾 Reportar Animal</h2>
+        <p style="color: #666; font-size: 14px; margin-bottom: 20px;">Preencha os detalhes e selecione as características do animal.</p>
+
+        <form method="POST" action="/cadastrar-cao" enctype="multipart/form-data">
+            
+            <div class="form-group">
+                <label for="photo">Foto do Animal:</label>
+                <input type="file" id="photo" name="photo" accept="image/*" required>
+            </div>
+
+            <div class="form-group">
+                <label for="location">Localização / Bairro / Rua:</label>
+                <input type="text" id="location" name="location" placeholder="Ex: Centro, Rua das Flores..." required>
+            </div>
+
+            <!-- 1. Porte -->
+            <div class="form-group">
+                <label>Porte do Animal:</label>
+                <div class="options-grid">
+                    <label class="radio-card"><input type="radio" name="size" value="Pequeno" required><span>Pequeno</span></label>
+                    <label class="radio-card"><input type="radio" name="size" value="Médio"><span>Médio</span></label>
+                    <label class="radio-card"><input type="radio" name="size" value="Grande"><span>Grande</span></label>
+                </div>
+            </div>
+
+            <!-- 2. Agressivo ou não -->
+            <div class="form-group">
+                <label>Parece Agressivo?</label>
+                <div class="options-grid-2">
+                    <label class="radio-card"><input type="radio" name="aggressive" value="Sim" required><span>Sim</span></label>
+                    <label class="radio-card"><input type="radio" name="aggressive" value="Não"><span>Não</span></label>
+                </div>
+            </div>
+
+            <!-- 3. Ferido ou não -->
+            <div class="form-group">
+                <label>Está Ferido?</label>
+                <div class="options-grid-2">
+                    <label class="radio-card"><input type="radio" name="injured" value="Sim" required><span>Sim</span></label>
+                    <label class="radio-card"><input type="radio" name="injured" value="Não"><span>Não</span></label>
+                </div>
+            </div>
+
+            <!-- 4. Com ou sem coleira -->
+            <div class="form-group">
+                <label>Usa Coleira?</label>
+                <div class="options-grid-2">
+                    <label class="radio-card"><input type="radio" name="collar" value="Com Coleira" required><span>Com Coleira</span></label>
+                    <label class="radio-card"><input type="radio" name="collar" value="Sem Coleira"><span>Sem Coleira</span></label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Observações Adicionais:</label>
+                <textarea id="description" name="description" placeholder="Outros detalhes relevantes..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="urgency">Nível de Urgência:</label>
+                <select id="urgency" name="urgency">
+                    <option value="Auto">✨ Calcular Automático</option>
+                    <option value="Baixa">🟢 Baixa</option>
+                    <option value="Média">🟡 Média</option>
+                    <option value="Alta">🔴 Alta</option>
+                </select>
+            </div>
+
+            <button type="submit">Publicar no Feed</button>
+        </form>
+
+        <a href="/dashboard" class="back-link">← Voltar para o Feed</a>
+    </div>
+
+    <script>
+        // Script simples para mudar a cor do quadrado quando selecionado
+        document.querySelectorAll('.radio-card input').forEach(input => {
+            input.addEventListener('change', function() {
+                const name = this.name;
+                document.querySelectorAll(`input[name="${name}"]`).forEach(i => {
+                    i.closest('.radio-card').classList.remove('selected');
+                });
+                if(this.checked) {
+                    this.closest('.radio-card').classList.add('selected');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

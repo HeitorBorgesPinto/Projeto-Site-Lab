@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed de Resgate - Resgate Pet</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 0; }
+        navbar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 30px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .logo { font-size: 20px; font-weight: bold; color: #333; }
+        .user-info { display: flex; align-items: center; gap: 15px; }
+        .logout-btn { color: #dc3545; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .container { max-width: 600px; margin: 30px auto; padding: 0 15px; }
+        .feed-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; }
+        .btn-register { background-color: #28a745; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold; white-space: nowrap; }
+        .btn-register:hover { background-color: #218838; }
+        .search-box { display: flex; gap: 8px; flex: 1; }
+        .search-box input { flex: 1; padding: 9px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .search-box button { background-color: #007bff; color: white; border: none; padding: 0 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        
+        .feed-card { background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px; overflow: hidden; border: 1px solid #e1e4e8; }
+        .feed-card img { width: 100%; height: 320px; object-fit: cover; display: block; }
+        .feed-body { padding: 20px; }
+        .location { font-size: 15px; color: #555; margin-bottom: 10px; font-weight: bold; }
+        
+        /* Tags de Características */
+        .tags-container { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+        .tag { background: #e9ecef; color: #333; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .tag-danger { background: #f8d7da; color: #721c24; }
+        .tag-success { background: #d4edda; color: #155724; }
+
+        .description { font-size: 14px; color: #555; margin-top: 10px; line-height: 1.4; }
+        
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white; display: inline-block; margin-top: 10px; }
+        .badge-Alta { background-color: #dc3545; }
+        .badge-Média { background-color: #ffc107; color: #333; }
+        .badge-Baixa { background-color: #28a745; }
+
+        .empty-feed { text-align: center; color: #666; padding: 40px; background: white; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <navbar>
+        <div class="logo">🐾 Resgate Pet</div>
+        <div class="user-info">
+            <span>Olá, <strong>{{ username }}</strong></span>
+            <a href="/" class="logout-btn">Sair</a>
+        </div>
+    </navbar>
+
+    <div class="container">
+        
+        <div class="feed-actions">
+            <form method="GET" action="/dashboard" class="search-box">
+                <input type="hidden" name="username" value="{{ username }}">
+                <input type="text" name="region" placeholder="Filtrar por região/bairro..." value="{{ region }}">
+                <button type="submit">🔍</button>
+            </form>
+            <a href="/cadastrar-cao" class="btn-register">+ Novo Animal</a>
+        </div>
+
+        {% if region %}
+            <p style="margin-bottom: 15px; font-size: 14px; color: #666;">
+                Mostrando resultados para: <strong>"{{ region }}"</strong> 
+                <a href="/dashboard?username={{ username }}" style="margin-left: 5px; color: #007bff; text-decoration: none;">Limpar filtro</a>
+            </p>
+        {% endif %}
+
+        <div class="feed-list">
+            {% if dogs %}
+                {% for dog in dogs %}
+                    <div class="feed-card">
+                        {% if dog.photo and dog.photo != 'default.jpg' %}
+                            <img src="{{ url_for('dog.uploaded_file', filename=dog.photo) }}" alt="Foto do cão">
+                        {% else %}
+                            <img src="https://via.placeholder.com/600x320?text=Sem+Foto" alt="Sem foto">
+                        {% endif %}
+                        
+                        <div class="feed-body">
+                            <div class="location">📍 {{ dog.location }}</div>
+                            
+                            <!-- Exibição das Características Selecionadas -->
+                            <div class="tags-container">
+                                <span class="tag">Porte: {{ dog.size }}</span>
+                                <span class="tag {% if dog.aggressive == 'Sim' %}tag-danger{% endif %}">Agressivo: {{ dog.aggressive }}</span>
+                                <span class="tag {% if dog.injured == 'Sim' %}tag-danger{% endif %}">Ferido: {{ dog.injured }}</span>
+                                <span class="tag">{{ dog.collar }}</span>
+                            </div>
+
+                            {% if dog.description %}
+                                <div class="description"><strong>Obs:</strong> {{ dog.description }}</div>
+                            {% endif %}
+
+                            <div>
+                                <span class="badge badge-{{ dog.urgency }}">Urgência: {{ dog.urgency }}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-feed">
+                    <p>Nenhum cão encontrado no feed no momento.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</body>
+</html>
